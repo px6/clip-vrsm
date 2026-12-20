@@ -91,6 +91,7 @@ One composition can carry multiple screenshots, labels, comments, arrows, highli
 
 **Editing**<br>
 `Ctrl+V` Paste / `Ctrl+A` Select all<br>
+`Ctrl+Shift+C` Copy composite to clipboard<br>
 `Shift+click` Multi-select / `Esc` Deselect<br>
 `Ctrl+Z` Undo / `Ctrl+Shift+Z` Redo<br>
 `Delete` Remove / `Ctrl+N` New workspace
@@ -98,6 +99,8 @@ One composition can carry multiple screenshots, labels, comments, arrows, highli
 **Tools**<br>
 `V` Select / `A` Arrow / `T` Text<br>
 `R` Rectangle / `O` Ellipse / `P` Pen / `B` Pixelate
+
+You can also copy the entire composition using the **Copy** button in the top-right corner.
 
 **Navigation**<br>
 `F` Fit / `Space+drag` Pan
