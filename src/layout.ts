@@ -68,3 +68,19 @@ export function layout(
   }
   return best!.positions;
 }
+export function placeImage(existing: Position[], size: Pick<Position, 'w' | 'h'>, gap = 28): Position {
+  if (!existing.length) return { x: 0, y: 0, ...size };
+  const boxes = existing.map(p => ({ x: Math.min(p.x,p.x+p.w), y: Math.min(p.y,p.y+p.h), w: Math.abs(p.w), h: Math.abs(p.h) }));
+  const l = Math.min(...boxes.map(p=>p.x)), t = Math.min(...boxes.map(p=>p.y));
+  const r = Math.max(...boxes.map(p=>p.x+p.w)), b = Math.max(...boxes.map(p=>p.y+p.h));
+  const xs = new Set([l, r+gap, l-size.w-gap, ...boxes.flatMap(p=>[p.x,p.x+p.w+gap,p.x-size.w-gap])]);
+  const ys = new Set([t, b+gap, t-size.h-gap, ...boxes.flatMap(p=>[p.y,p.y+p.h+gap,p.y-size.h-gap])]);
+  let best: Position = {x:r+gap,y:t,...size}, score = Infinity;
+  for (const x of xs) for (const y of ys) {
+    if (boxes.some(p=>x<p.x+p.w+gap && x+size.w+gap>p.x && y<p.y+p.h+gap && y+size.h+gap>p.y)) continue;
+    const w=Math.max(r,x+size.w)-Math.min(l,x), h=Math.max(b,y+size.h)-Math.min(t,y);
+    const cost=w*h*(1+0.35*Math.abs(Math.log(w/h/1.35))) + (Math.abs(x-l)+Math.abs(y-t))*0.01;
+    if(cost<score){score=cost;best={x,y,...size};}
+  }
+  return best;
+}

@@ -1,4 +1,4 @@
-import { layout } from './layout';
+import { layout, placeImage } from './layout';
 type Item = {
   id: number;
   kind: 'image' | 'arrow' | 'text' | 'rect' | 'ellipse' | 'pen' | 'pixelate';
@@ -8,6 +8,7 @@ type Item = {
   h: number;
   color: string;
   scale?: number;
+  annotationReference?: number;
   image?: ImageBitmap;
   text?: string;
   points?: { x: number; y: number }[];
@@ -156,7 +157,7 @@ function paintGaps() {
 }
 let past: Item[][] = [],
   future: Item[][] = [];
-const snapshot = () => items.map((i) => ({ ...i }));
+const snapshot = () => items.map((i) => ({ ...i, points: i.points?.map(p => ({ ...p })) }));
 function save() {
   past.push(snapshot());
   if (past.length > 60) past.shift();
@@ -168,7 +169,7 @@ function undo() {
     items = past.pop()!;
     selected = -1;
     multi.clear();
-    draw();
+    fit();
   }
 }
 function redo() {
@@ -177,7 +178,7 @@ function redo() {
     items = future.pop()!;
     selected = -1;
     multi.clear();
-    draw();
+    fit();
   }
 }
 function bounds(source = items) {
@@ -191,19 +192,40 @@ function bounds(source = items) {
     { x: Infinity, y: Infinity, r: -Infinity, b: -Infinity },
   );
 }
-function paint(c: CanvasRenderingContext2D, i: Item, labels: boolean) {
+function compositionScale(source: Item[]) {
+  const images = source.filter(i => i.kind === 'image');
+  if (!images.length) return 1;
+  const b = bounds(images);
+  return Math.max(0.35, Math.max(b.r-b.x,b.b-b.y)/1600);
+}
+function syncAnnotations(source: Item[]) {
+  const reference = compositionScale(source);
+  for (const i of source) {
+    if (i.kind === 'image') continue;
+    i.scale = (i.scale ?? 1) * (reference / (i.annotationReference ?? 1));
+    i.annotationReference = reference;
+    if (i.kind === 'text') {
+      ctx.save();
+      ctx.font = 28 * i.scale + 'px system-ui';
+      i.w = Math.max(1, ctx.measureText(i.text || '').width);
+      i.h = 36 * i.scale;
+      ctx.restore();
+    }
+  }
+}
+function paint(c: CanvasRenderingContext2D, i: Item, labels: boolean, reference = 1) {
   c.save();
   c.strokeStyle = i.color;
   c.fillStyle = i.color;
-  c.lineWidth = 3 * (i.scale ?? 1);
+  c.lineWidth = 5 * (i.scale ?? 1);
   c.lineCap = 'round';
   c.lineJoin = 'round';
   if (i.kind === 'image') {
     c.drawImage(i.image!, i.x, i.y, i.w, i.h);
     if (labels) {
-      c.font = '12px system-ui';
+      c.font = 16 * reference + 'px system-ui';
       c.fillStyle = '#999';
-      c.fillText(String(i.id).padStart(2, '0'), i.x, i.y - 7);
+      c.fillText(String(i.id).padStart(2, '0'), i.x, i.y - 7 * reference);
     }
   } else if (i.kind === 'pixelate') {
     const x = Math.min(i.x, i.x + i.w),
@@ -220,10 +242,10 @@ function paint(c: CanvasRenderingContext2D, i: Item, labels: boolean) {
         ey = Math.min(c.canvas.height, Math.ceil(q.y));
       if (ex > sx && ey > sy) {
         const small = document.createElement('canvas');
-        small.width = Math.max(1, Math.ceil((ex - sx) / Math.max(1, 16 * t.a)));
+        small.width = Math.max(1, Math.ceil((ex - sx) / Math.max(1, 16 * (i.scale ?? 1) * t.a)));
         small.height = Math.max(
           1,
-          Math.ceil((ey - sy) / Math.max(1, 16 * t.d)),
+          Math.ceil((ey - sy) / Math.max(1, 16 * (i.scale ?? 1) * t.d)),
         );
         small
           .getContext('2d')!
@@ -265,8 +287,8 @@ function paint(c: CanvasRenderingContext2D, i: Item, labels: boolean) {
     }
     c.stroke();
   } else if (i.kind === 'text') {
-    c.font = 20 * (i.scale ?? 1) + 'px system-ui';
-    c.fillText(i.text || '', i.x, i.y + 22 * (i.scale ?? 1));
+    c.font = 28 * (i.scale ?? 1) + 'px system-ui';
+    c.fillText(i.text || '', i.x, i.y + 28 * (i.scale ?? 1));
   } else {
     const a = Math.atan2(i.h, i.w),
       x = i.x + i.w,
@@ -275,19 +297,20 @@ function paint(c: CanvasRenderingContext2D, i: Item, labels: boolean) {
     c.moveTo(i.x, i.y);
     c.lineTo(x, y);
     c.lineTo(
-      x - 12 * (i.scale ?? 1) * Math.cos(a - 0.5),
-      y - 12 * (i.scale ?? 1) * Math.sin(a - 0.5),
+      x - Math.min(20 * (i.scale ?? 1), Math.hypot(i.w, i.h) * 0.45) * Math.cos(a - 0.5),
+      y - Math.min(20 * (i.scale ?? 1), Math.hypot(i.w, i.h) * 0.45) * Math.sin(a - 0.5),
     );
     c.moveTo(x, y);
     c.lineTo(
-      x - 12 * (i.scale ?? 1) * Math.cos(a + 0.5),
-      y - 12 * (i.scale ?? 1) * Math.sin(a + 0.5),
+      x - Math.min(20 * (i.scale ?? 1), Math.hypot(i.w, i.h) * 0.45) * Math.cos(a + 0.5),
+      y - Math.min(20 * (i.scale ?? 1), Math.hypot(i.w, i.h) * 0.45) * Math.sin(a + 0.5),
     );
     c.stroke();
   }
   c.restore();
 }
 function draw() {
+  syncAnnotations(items);
   const d = devicePixelRatio,
     r = canvas.getBoundingClientRect();
   canvas.width = Math.max(1, r.width * d);
@@ -304,7 +327,8 @@ function draw() {
     ctx.lineWidth = 1 / zoom;
     ctx.strokeRect(b.x - 24, b.y - 24, b.r - b.x + 48, b.b - b.y + 48);
   }
-  for (const i of items) paint(ctx, i, true);
+  const reference = compositionScale(items);
+  for (const i of items) paint(ctx, i, true, reference);
   for (const i of items.filter(
     (i) => drag?.mode !== 'create' && (i.id === selected || multi.has(i.id)),
   )) {
@@ -436,20 +460,16 @@ async function add(files: File[]) {
       decoded.push(await createImageBitmap(f));
     } catch {}
   }
-  if (!decoded.length) return;
+  if (!decoded.length) {
+    document.getElementById('status')!.textContent = 'Image could not be decoded';
+    return;
+  }
   save();
-  for (const image of decoded)
-    items.push({
-      id: ++serial,
-      kind: 'image',
-      image,
-      x: 0,
-      y: 0,
-      w: image.width,
-      h: image.height,
-      color: '#fff',
-    });
-  arrange();
+  for (const image of decoded) {
+    const position = placeImage(items, { w: image.width, h: image.height });
+    items.push({ id: ++serial, kind: 'image', image, ...position, color: '#fff' });
+  }
+  fit();
 }
 function setTool(t: string) {
   tool = t;
@@ -467,7 +487,6 @@ document
   .querySelectorAll<HTMLButtonElement>('button[data-tool]')
   .forEach((b) => (b.onclick = () => setTool(b.dataset.tool!)));
 document.addEventListener('paste', (e) => {
-  if ((e.target as HTMLElement)?.matches('input,textarea')) return;
   const data = e.clipboardData;
   const files = Array.from(data?.files || []).filter((f) =>
     f.type.startsWith('image/'),
@@ -482,9 +501,11 @@ document.addEventListener('paste', (e) => {
   }
   if (files.length) {
     e.preventDefault();
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && focused.matches('input,textarea')) focused.blur();
     enqueue(files);
   }
-});
+}, true);
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => {
   e.preventDefault();
@@ -545,7 +566,7 @@ function handleAt(p: Point) {
     : undefined;
 }
 function hitTest(i: Item, p: Point) {
-  const t = 7 / zoom;
+  const t = Math.max(7 / zoom, i.kind === 'image' ? 0 : 2.5 * (i.scale ?? 1));
   if (i.kind === 'arrow') {
     const d = i.w * i.w + i.h * i.h,
       k = d
@@ -591,6 +612,8 @@ function editText(p: Point, existing?: Item) {
   selected = -1;
   multi.clear();
   draw();
+  const reference = compositionScale(items);
+  const textScale = existing?.scale ?? reference;
   const input = document.createElement('input');
   input.type = 'text';
   input.value = existing?.text || '';
@@ -599,7 +622,7 @@ function editText(p: Point, existing?: Item) {
   input.style.left = p.x * zoom + ox + 'px';
   input.style.top = p.y * zoom + oy + 'px';
   input.style.fontSize =
-    Math.max(12, 20 * (existing?.scale ?? 1) * zoom) + 'px';
+    Math.max(12, 28 * textScale * zoom) + 'px';
   input.style.color = existing?.color || color.value;
   $('stage').append(input);
   let canceled = false;
@@ -620,7 +643,7 @@ function editText(p: Point, existing?: Item) {
     const t = input.value.trim();
     if (t && !canceled && t !== existing?.text) {
       save();
-      ctx.font = 20 * (existing?.scale ?? 1) + 'px system-ui';
+      ctx.font = 28 * textScale + 'px system-ui';
       if (existing) {
         existing.text = t;
         existing.w = ctx.measureText(t).width;
@@ -633,7 +656,9 @@ function editText(p: Point, existing?: Item) {
           x: p.x,
           y: p.y,
           w: ctx.measureText(t).width,
-          h: 26,
+          h: 36 * textScale,
+          scale: textScale,
+          annotationReference: reference,
           color: color.value,
           text: t,
         });
@@ -646,7 +671,6 @@ function editText(p: Point, existing?: Item) {
       multi = new Set([existing.id]);
     }
     input.remove();
-    if (tool === 'text' && (existing || (t && !canceled))) setTool('select');
     draw();
   };
   requestAnimationFrame(() => {
@@ -691,6 +715,8 @@ canvas.onpointerdown = (e) => {
       w: 0,
       h: 0,
       color: color.value,
+      scale: compositionScale(items),
+      annotationReference: compositionScale(items),
       points: tool === 'pen' ? [{ x: 0, y: 0 }] : undefined,
     };
     items.push(i);
@@ -878,7 +904,13 @@ canvas.onpointermove = (e) => {
       ay = o.y + o.h * (1 - v);
     let x = o.x + o.w * u + dx,
       y = o.y + o.h * v + dy;
-    if (o.kind === 'image') {
+    if (o.kind === 'text') {
+      const vx = o.w * (u ? 1 : -1), vy = o.h * (v ? 1 : -1);
+      const k = Math.max(0.05, 1 + (dx * vx + dy * vy) / Math.max(1, vx * vx + vy * vy));
+      x = ax + vx * k;
+      y = ay + vy * k;
+      i.scale = (o.scale ?? 1) * k;
+    } else if (o.kind === 'image') {
       const w = Math.max(10, Math.abs(x - ax));
       x = ax + (u ? 1 : -1) * w;
       y = ay + ((v ? 1 : -1) * w * o.h) / o.w;
@@ -887,6 +919,21 @@ canvas.onpointermove = (e) => {
     i.y = v ? ay : y;
     i.w = u ? x - ax : ax - x;
     i.h = v ? y - ay : ay - y;
+    if (o.kind !== 'image' && o.kind !== 'text') {
+      const k = Math.max(0.05, Math.hypot(i.w, i.h) / Math.max(1, Math.hypot(o.w, o.h)));
+      i.scale = (o.scale ?? 1) * k;
+      if (o.points) i.points = o.points.map(p => ({
+        x: o.w ? p.x * i.w / o.w : p.x,
+        y: o.h ? p.y * i.h / o.h : p.y,
+      }));
+    }
+  }
+  if (drag.mode === 'group-resize' && drag.originals) {
+    const reference = compositionScale(items);
+    for (const orig of drag.originals) {
+      const j = items.find(j => j.id === orig.id)!;
+      if (j.kind !== 'image') j.annotationReference = reference;
+    }
   }
   draw();
 };
@@ -907,7 +954,8 @@ canvas.onpointerup = canvas.onpointercancel = () => {
       i.y += y;
       i.points = i.points.map((p) => ({ x: p.x - x, y: p.y - y }));
     }
-    if (i && items.includes(i)) setTool('select');
+    selected = -1;
+    multi.clear();
   }
   drag = null;
   marquee = null;
@@ -1036,7 +1084,7 @@ function exportPNG(): Promise<Blob> {
     c.textAlign = 'left';
   }
   c.translate(24 - b.x, 24 + head - b.y);
-  items.forEach((i) => paint(c, i, $<HTMLInputElement>('labels').checked));
+  items.forEach((i) => paint(c, i, $<HTMLInputElement>('labels').checked, compositionScale(items)));
   return new Promise((resolve, reject) =>
     out.toBlob(
       (b) => (b ? resolve(b) : reject(Error('PNG encoding failed'))),
@@ -1291,6 +1339,7 @@ async function workspaceThumbnail(r: Workspace) {
         ...i,
         image: i.image ? await createImageBitmap(i.image) : undefined,
       });
+    syncAnnotations(decoded);
     const b = bounds(decoded),
       w = Math.max(1, b.r - b.x + 48),
       h = Math.max(1, b.b - b.y + 48),
@@ -1303,7 +1352,7 @@ async function workspaceThumbnail(r: Workspace) {
     g.fillRect(0, 0, c.width, c.height);
     g.scale(s, s);
     g.translate(24 - b.x, 24 - b.y);
-    for (const i of decoded) paint(g, i, false);
+    for (const i of decoded) paint(g, i, false, compositionScale(decoded));
     return c;
   } finally {
     for (const i of decoded) i.image?.close();

@@ -1,10 +1,45 @@
-# Clip
+<h1 align="center">Clip</h1>
 
-**More screenshots. Fewer attachments.**
+<p align="center"><strong>More screenshots. Fewer attachments.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/px6/clip-vrsm/releases/latest"><img src="https://img.shields.io/github/v/release/px6/clip-vrsm?style=flat-square" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/px6/clip-vrsm?style=flat-square" alt="License"></a>
+  <img src="https://img.shields.io/badge/platform-browser-gray?style=flat-square" alt="Platform: browser">
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square" alt="TypeScript 5.9">
+  <img src="https://img.shields.io/badge/processing-local-43845B?style=flat-square" alt="Local processing">
+</p>
 
 Clip is a free, open-source visual clipboard for AI workflows. Paste screenshots and visual references, let smart auto-arrangement build a collage, make manual adjustments or annotations as needed, and copy the entire composition with one click.
 
 Designed to make visual communication with AI assistants and coding agents faster and more economical by consolidating references into fewer attachments and reducing repetitive explanation.
+
+## Demo
+
+![Clip workflow demonstration](media/demo-readme.webp)
+
+*Capture UI issues, combine and annotate screenshots in Clip, then share the entire composition with an AI assistant as a single image.*
+
+## Showcase
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/visual-research.jpg" alt="Visual research board with historical artifacts" width="100%"></td>
+    <td width="50%" valign="top"><img src="media/ui-feedback.jpg" alt="Annotated interface screenshots" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>Visual research</strong><br>Organize visual references for research.</td>
+    <td valign="top"><strong>UI feedback</strong><br>Annotate screenshots to communicate feedback.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="media/image-composition.jpg" alt="Automatically arranged animal reference images" width="100%"></td>
+    <td valign="top"><img src="media/investigation-board.jpg" alt="Illustrative investigation board with connected references" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>Image composition</strong><br>Arrange images into a single composition.</td>
+    <td valign="top"><strong>Investigation board</strong><br>Connect references and map relationships.</td>
+  </tr>
+</table>
 
 ## Why Clip?
 
@@ -36,23 +71,36 @@ One composition can carry multiple screenshots, labels, comments, arrows, highli
 - High-resolution PNG export and one-click clipboard copying
 - No account or backend required for image processing
 
-## Shortcuts
+### Interface and workspace history
 
-| Shortcut | Action |
-| --- | --- |
-| **Ctrl + V** | Paste an image from the clipboard |
-| **Ctrl + A** | Select all objects |
-| **Shift + click** | Extend or reduce the current selection |
-| **Esc** | Clear selection |
-| **V / A / T / R / O / P / B** | Select / Arrow / Text / Rectangle / Ellipse / Pen / Pixelate |
-| **F** | Fit composition to the viewport |
-| **Space + drag** | Pan around the canvas |
-| **Ctrl + Z** | Undo |
-| **Ctrl + Shift + Z** | Redo |
-| **Ctrl + N** | New workspace |
-| **Delete** | Remove selected objects |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="media/annotation-toolbar.jpg" alt="Annotation toolbar" height="280"></td>
+    <td width="50%" align="center" valign="top"><img src="media/workspace-history.jpg" alt="Recent workspace history" height="280"></td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>Annotation tools</strong><br>Draw, annotate and pixelate directly on the canvas.</td>
+    <td valign="top"><strong>Workspace history</strong><br>Restore recent compositions from local previews.</td>
+  </tr>
+</table>
 
-Use the **Copy image** button to copy the full composition, then paste it into the target AI tool. PNG export is available separately.
+
+
+
+### Keyboard shortcuts
+
+**Editing**<br>
+`Ctrl+V` Paste / `Ctrl+A` Select all<br>
+`Shift+click` Multi-select / `Esc` Deselect<br>
+`Ctrl+Z` Undo / `Ctrl+Shift+Z` Redo<br>
+`Delete` Remove / `Ctrl+N` New workspace
+
+**Tools**<br>
+`V` Select / `A` Arrow / `T` Text<br>
+`R` Rectangle / `O` Ellipse / `P` Pen / `B` Pixelate
+
+**Navigation**<br>
+`F` Fit / `Space+drag` Pan
 
 ## Run locally
 

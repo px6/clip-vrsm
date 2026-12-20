@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 - Canvas and composition improvements
+
+- Preserve custom layouts when pasting or importing images, using collision-aware placement to find available space.
+- Keep auto-arrangement separate from image insertion.
+- Scale annotation strokes, arrowheads, text, image labels and pixelation with composition size.
+- Resize text proportionally and transform freehand paths with resize handles.
+- Keep drawing tools active after placement and clear shape selection highlights.
+- Accept clipboard images regardless of the active tool or focused input, while preserving normal text paste.
+- Improve undo and redo snapshots for freehand geometry and fit restored compositions to the viewport.
+- Display feedback when image decoding fails.
+- Add an animated workflow demonstration and four visual use cases to the README.
+
 ## 1.0.40 · Shortcuts and documentation
 
 - Add a dedicated shortcuts page with visual keyboard keycaps and documented mouse interactions.
