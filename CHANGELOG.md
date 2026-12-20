@@ -1,21 +1,60 @@
 # Changelog
 
-## Unreleased
+## 1.0.35 · Startup and release preparation
 
-### Added
-- Browser-based multi-screenshot composition with clipboard and file import.
-- Smart automatic arrangement and manual canvas adjustments.
-- Snapping, spacing guides and proportional object resizing.
-- Text comments, arrows, rectangles, ellipses, freehand annotations and pixelation.
-- Multiple selection, marquee selection and proportional group transformations.
-- Browser-local workspace history with full-composition previews.
-- High-resolution PNG export and single-click clipboard copying.
-- Undo, redo, optional labels and composite identification.
+- Synchronize editor markup with export settings initialization.
+- Restore the export options panel and current toolbar controls.
+- Align application and package version metadata.
+- Document the development milestones in the public changelog.
 
-### Improved
-- Consistent desktop-oriented controls and canvas cursors.
-- Immediate success and failure feedback for clipboard copying.
-- Stable workspace previews without temporary blank cards or flicker.
-- More predictable text and shape selection after editing.
+## 1.0.30 · Multi-object transformations
+
+- Select multiple objects using Ctrl+A, Shift-click or marquee selection.
+- Display shared selection bounds and proportional resize handles.
+- Scale image geometry, annotation strokes, freehand points and text together.
+- Move selected objects together with undo and redo support.
+- Introduce standalone About and Changelog pages.
+
+## 1.0.25 · History stability
+
+- Prepare complete workspace thumbnails before replacing history cards.
+- Discard stale asynchronous preview results.
+- Persist the active composition before refreshing history.
+- Prevent temporary blank previews and layout flicker.
+
+## 1.0.20 · Workspace previews and desktop interactions
+
+- Render complete canvas compositions in workspace history.
+- Preserve screenshot proportions and annotation layers in thumbnails.
+- Refine cursor behavior, hover states and pressed feedback.
+- Keep preview rendering local to the browser.
+
+## 1.0.15 · Export feedback
+
+- Display clipboard success and failure states after operations complete.
+- Prevent overlapping copy operations and reset feedback automatically.
+- Align PNG and Copy image controls without layout shifts.
+
+## 1.0.10 · Selection and application identity
+
+- Return to selection after committing text or shape annotations.
+- Retain newly created objects as the active selection.
+- Handle canceled and empty text interactions predictably.
+- Introduce the Clip SVG favicon.
+
+## 1.0.05 · Smart arrangement and annotation refinements
+
+- Extract the image packing algorithm into an independent typed module.
+- Evaluate candidate layouts for screenshots with different dimensions.
+- Preserve aspect ratios, spacing and adaptive composition density.
+- Refine annotation creation and selection transitions.
+
+## 1.0.00 · Editor foundation
+
+- Import screenshots through clipboard, file picker and drag-and-drop.
+- Compose images on a zoomable, pannable canvas with automatic and manual arrangement.
+- Annotate using text, arrows, shapes, freehand marks and pixelation.
+- Support alignment guides, resizing, undo and redo.
+- Persist workspace state locally and export compositions as PNG or clipboard images.
 
 Developed by Pax Red / VRSM Labs.
