@@ -1,46 +1,173 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Clip features, changes and improvements.">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/info.css">
-<title>Changelog · Clip</title>
-</head>
-<body>
-<header class="shell top"><a class="brand" href="/">clip<span>.</span></a><a class="back" href="/">Back to canvas</a></header>
-<main class="shell"><p class="eyebrow">CHANGELOG</p>
-<h1>What's changed.</h1>
-<p class="lead">A record of Clip's canvas, composition, annotation and export improvements.</p>
-<section><h2>1.0.40 · Shortcuts and documentation</h2>
-<ul><li>Add a dedicated shortcuts page with visual keyboard keycaps and documented mouse interactions.</li><li>Introduce responsive shortcut layouts and extend footer navigation.</li><li>Refine informational page spacing and changelog copy.</li><li>Link developer and studio attribution to their respective websites.</li><li>Display the current application version in the editor footer.</li><li>Expand the README roadmap with planned npm CLI integration, bidirectional visual workflows and token optimization.</li></ul></section>
-<hr class="rule">
-<section><h2>1.0.35 · Startup and release preparation</h2>
-<ul><li>Synchronize editor markup with export settings initialization.</li><li>Restore the export options panel and current toolbar controls.</li><li>Align application and package version metadata.</li><li>Document the development milestones in the public changelog.</li></ul></section>
-<hr class="rule">
-<section><h2>1.0.30 · Multi-object transformations</h2>
-<ul><li>Select multiple objects using Ctrl+A, Shift-click or marquee selection.</li><li>Display shared selection bounds and proportional resize handles.</li><li>Scale image geometry, annotation strokes, freehand points and text together.</li><li>Move selected objects together with undo and redo support.</li><li>Introduce standalone About and Changelog pages.</li></ul></section>
-<hr class="rule">
-<section><h2>1.0.25 · History stability</h2>
-<ul><li>Prepare complete workspace thumbnails before replacing history cards.</li><li>Discard stale asynchronous preview results.</li><li>Persist the active composition before refreshing history.</li><li>Prevent temporary blank previews and layout flicker.</li></ul></section>
-<hr class="rule">
-<section><h2>1.0.20 · Workspace previews and desktop interactions</h2>
-<ul><li>Render complete canvas compositions in workspace history.</li><li>Preserve screenshot proportions and annotation layers in thumbnails.</li><li>Refine cursor behavior, hover states and pressed feedback.</li><li>Keep preview rendering local to the browser.</li></ul></section>
-<hr class="rule">
-<section><h2>1.0.15 · Export feedback</h2>
-<ul><li>Display clipboard success and failure states after operations complete.</li><li>Prevent overlapping copy operations and reset feedback automatically.</li><li>Align PNG and Copy image controls without layout shifts.</li></ul></section>
-<hr class="rule">
-<section><h2>1.0.10 · Selection and application identity</h2>
-<ul><li>Return to selection after committing text or shape annotations.</li><li>Retain newly created objects as the active selection.</li><li>Handle canceled and empty text interactions predictably.</li><li>Introduce the Clip SVG favicon.</li></ul></section>
-<hr class="rule">
-<section><h2>1.0.05 · Smart arrangement and annotation refinements</h2>
-<ul><li>Extract the image packing algorithm into an independent typed module.</li><li>Evaluate candidate layouts for screenshots with different dimensions.</li><li>Preserve aspect ratios, spacing and adaptive composition density.</li><li>Refine annotation creation and selection transitions.</li></ul></section>
-<hr class="rule">
-<section><h2>1.0.00 · Editor foundation</h2>
-<ul><li>Import screenshots through clipboard, file picker and drag-and-drop.</li><li>Compose images on a zoomable, pannable canvas with automatic and manual arrangement.</li><li>Annotate using text, arrows, shapes, freehand marks and pixelation.</li><li>Support alignment guides, resizing, undo and redo.</li><li>Persist workspace state locally and export compositions as PNG or clipboard images.</li></ul></section>
-<hr class="rule">
-<p>Developed by Pax Red / VRSM Labs.</p></main>
-<footer class="shell foot"><span>© 2026 Pax Red / VRSM Labs</span><nav aria-label="Site information"><a href="/about/">About</a><a href="/changelog/" aria-current="page">Changelog</a><a href="/shortcuts/">Shortcuts</a></nav></footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Clip features, changes and improvements."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/info.css" />
+    <title>Changelog · Clip</title>
+  </head>
+  <body>
+    <header class="shell top"
+      ><a class="brand" href="/">clip<span>.</span></a
+      ><a class="back" href="/">Back to canvas</a></header
+    >
+    <main class="shell"
+      ><p class="eyebrow">CHANGELOG</p>
+      <h1>What's changed.</h1>
+      <p class="lead"
+        >A record of Clip's canvas, composition, annotation and export
+        improvements.</p
+      >
+      <section
+        ><h2>1.0.40 · Shortcuts and documentation</h2>
+        <ul
+          ><li
+            >Add a dedicated shortcuts page with visual keyboard keycaps and
+            documented mouse interactions.</li
+          ><li
+            >Introduce responsive shortcut layouts and extend footer
+            navigation.</li
+          ><li>Refine informational page spacing and changelog copy.</li
+          ><li
+            >Link developer and studio attribution to their respective
+            websites.</li
+          ><li>Display the current application version in the editor footer.</li
+          ><li
+            >Expand the README roadmap with planned npm CLI integration,
+            bidirectional visual workflows and token optimization.</li
+          ></ul
+        ></section
+      >
+      <hr class="rule" />
+      <section
+        ><h2>1.0.35 · Startup and release preparation</h2>
+        <ul
+          ><li
+            >Synchronize editor markup with export settings initialization.</li
+          ><li
+            >Restore the export options panel and current toolbar controls.</li
+          ><li>Align application and package version metadata.</li
+          ><li
+            >Document the development milestones in the public changelog.</li
+          ></ul
+        ></section
+      >
+      <hr class="rule" />
+      <section
+        ><h2>1.0.30 · Multi-object transformations</h2>
+        <ul
+          ><li
+            >Select multiple objects using Ctrl+A, Shift-click or marquee
+            selection.</li
+          ><li
+            >Display shared selection bounds and proportional resize
+            handles.</li
+          ><li
+            >Scale image geometry, annotation strokes, freehand points and text
+            together.</li
+          ><li>Move selected objects together with undo and redo support.</li
+          ><li>Introduce standalone About and Changelog pages.</li></ul
+        ></section
+      >
+      <hr class="rule" />
+      <section
+        ><h2>1.0.25 · History stability</h2>
+        <ul
+          ><li
+            >Prepare complete workspace thumbnails before replacing history
+            cards.</li
+          ><li>Discard stale asynchronous preview results.</li
+          ><li>Persist the active composition before refreshing history.</li
+          ><li>Prevent temporary blank previews and layout flicker.</li></ul
+        ></section
+      >
+      <hr class="rule" />
+      <section
+        ><h2>1.0.20 · Workspace previews and desktop interactions</h2>
+        <ul
+          ><li>Render complete canvas compositions in workspace history.</li
+          ><li
+            >Preserve screenshot proportions and annotation layers in
+            thumbnails.</li
+          ><li>Refine cursor behavior, hover states and pressed feedback.</li
+          ><li>Keep preview rendering local to the browser.</li></ul
+        ></section
+      >
+      <hr class="rule" />
+      <section
+        ><h2>1.0.15 · Export feedback</h2>
+        <ul
+          ><li
+            >Display clipboard success and failure states after operations
+            complete.</li
+          ><li
+            >Prevent overlapping copy operations and reset feedback
+            automatically.</li
+          ><li>Align PNG and Copy image controls without layout shifts.</li></ul
+        ></section
+      >
+      <hr class="rule" />
+      <section
+        ><h2>1.0.10 · Selection and application identity</h2>
+        <ul
+          ><li
+            >Return to selection after committing text or shape annotations.</li
+          ><li>Retain newly created objects as the active selection.</li
+          ><li>Handle canceled and empty text interactions predictably.</li
+          ><li>Introduce the Clip SVG favicon.</li></ul
+        ></section
+      >
+      <hr class="rule" />
+      <section
+        ><h2>1.0.05 · Smart arrangement and annotation refinements</h2>
+        <ul
+          ><li
+            >Extract the image packing algorithm into an independent typed
+            module.</li
+          ><li
+            >Evaluate candidate layouts for screenshots with different
+            dimensions.</li
+          ><li
+            >Preserve aspect ratios, spacing and adaptive composition
+            density.</li
+          ><li>Refine annotation creation and selection transitions.</li></ul
+        ></section
+      >
+      <hr class="rule" />
+      <section
+        ><h2>1.0.00 · Editor foundation</h2>
+        <ul
+          ><li
+            >Import screenshots through clipboard, file picker and
+            drag-and-drop.</li
+          ><li
+            >Compose images on a zoomable, pannable canvas with automatic and
+            manual arrangement.</li
+          ><li
+            >Annotate using text, arrows, shapes, freehand marks and
+            pixelation.</li
+          ><li>Support alignment guides, resizing, undo and redo.</li
+          ><li
+            >Persist workspace state locally and export compositions as PNG or
+            clipboard images.</li
+          ></ul
+        ></section
+      >
+      <hr class="rule" />
+      <p>Developed by Pax Red / VRSM Labs.</p></main
+    >
+    <footer class="shell foot"
+      ><span>© 2026 Pax Red / VRSM Labs</span
+      ><nav aria-label="Site information"
+        ><a href="/about/">About</a
+        ><a href="/changelog/" aria-current="page">Changelog</a
+        ><a href="/shortcuts/">Shortcuts</a></nav
+      ></footer
+    >
+  </body>
 </html>

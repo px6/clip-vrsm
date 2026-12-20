@@ -1,5 +1,458 @@
 <!doctype html>
-<html lang="en"><head><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Combine screenshots and visual references into one composition for AI workflows."><title>Clip · VRSM Labs</title><link rel="stylesheet" href="/src/styles.css"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#141414;color:#ededed}body{position:fixed;inset:0;height:auto;display:flex;flex-direction:column}header,footer{flex-shrink:0}footer{box-sizing:border-box;height:38px;min-height:38px}main{flex:1;min-height:0;overflow:hidden}#startup{position:fixed;inset:0;z-index:100;background:#141414}svg{width:18px;height:18px}</style></head>
-<body><div id="startup" role="status" aria-label="Opening Clip"><div class="startup-mark">clip<span>.</span></div><div class="startup-track"><i></i></div><span class="startup-caption">Opening workspace</span></div><header><div class="wordmark"><strong>clip.</strong><a href="https://vrsm.eu">by VRSM Labs</a></div><div class="group"><button id="new" title="New workspace (Ctrl+N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button><button id="history-toggle" aria-label="Recent workspaces" title="Recent workspaces" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8M12 7v5l3 2"/></svg></button></div><div class="group"><button id="add" title="Add images" aria-label="Add images" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>Add images</span></button><button disabled id="arrange" title="Auto arrange" aria-label="Auto arrange" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Auto arrange</span></button></div><div class="group history"><button disabled id="undo" title="Undo" aria-label="Undo" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 14-5-5 5-5M4 9h10a6 6 0 0 1 0 12"/></svg></button><button disabled id="redo" title="Redo" aria-label="Redo" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12"/></svg></button></div><div class="spacer"></div><div class="export-options"><button id="export-settings" aria-expanded="false" aria-controls="export-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#222"/><circle cx="15" cy="17" r="2" fill="#222"/></svg><span>Export options</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg></button><div id="export-panel" hidden><strong>Export options</strong><label><input id="labels" type="checkbox" checked> Include image labels</label><label><input id="identify" type="checkbox" checked> Include composite ID</label><small>Applies to copied and downloaded images only.</small></div></div><div class="group"><button disabled id="download" title="PNG" aria-label="PNG" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>PNG</span></button><button disabled id="copy" title="Copy image" aria-label="Copy image" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg><span>Copy image</span></button></div></header>
-<main><aside id="workspace-history" hidden><div class="history-heading"><strong>Recent workspaces</strong><button id="history-close" aria-label="Close history">×</button></div><div id="history-list"></div></aside><section id="stage"><canvas id="canvas"></canvas><div id="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg></div><h1>Paste your first image.</h1><p>Build a composition from screenshots or images.</p><div class="hint"><kbd>Ctrl</kbd><span>+</span><kbd>V</kbd><span>or drop images here</span></div></div><nav id="tools" aria-label="Canvas tools"><button id="tool-select" class="active" aria-pressed="true" title="Select (V)" aria-label="Select (V)" data-tool="select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 14 10-7 1-3 7z"/></svg></button><button id="tool-arrow" title="Arrow (A)" aria-label="Arrow (A)" data-tool="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button><button id="tool-text" title="Text (T)" aria-label="Text (T)" data-tool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M12 5v15M8 20h8"/></svg></button><button id="tool-rect" title="Rectangle (R)" aria-label="Rectangle (R)" data-tool="rect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/></svg></button><button data-tool="ellipse" title="Ellipse (O)" aria-label="Ellipse (O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="8"/></svg></button><button data-tool="pen" title="Freehand (P)" aria-label="Freehand (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 4-1L20 7l-4-4L4 15zM13 6l4 4"/></svg></button><button data-tool="pixelate" title="Pixelate (B)" aria-label="Pixelate (B)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h5v5H4zm6 0h4v5h-4zm5 0h5v5h-5zM4 10h5v4H4zm6 0h4v4h-4zm5 0h5v4h-5zM4 15h5v5H4zm6 0h4v5h-4zm5 0h5v5h-5z"/></svg></button><div class="separator"></div><label class="swatch" title="Annotation color"><input id="color" type="color" value="#ff6347" aria-label="Annotation color"></label><input id="hex" value="#ff6347" aria-label="HEX color" spellcheck="false" hidden><div class="separator"></div><button disabled id="remove" title="Delete selection" aria-label="Delete selection" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></nav><div class="viewport-controls"><button id="fit" title="Fit canvas (F)" aria-label="Fit canvas (F)" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/></svg></button><span id="status">0 images · 100%</span></div></section></main>
-<style>footer.clip-footer{box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 18px;background:#1d1d1d;border:0;border-top:1px solid #333;color:#a0a0a0;font:11px/1.4 system-ui,sans-serif;height:38px;min-height:38px;flex:0 0 38px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;margin:0}footer.clip-footer a{color:#a0a0a0;text-decoration:none}footer.clip-footer a:hover{color:#fff}footer.clip-footer .app-version{color:#888;font-variant-numeric:tabular-nums}footer.clip-footer .spacer{flex:1;min-width:8px}@media(max-width:700px){footer.clip-footer{gap:7px;padding:0 8px}}</style><footer class="clip-footer"><span>Clip by <a href="https://pax.red" target="_blank" rel="noopener noreferrer">Pax Red</a> / <a href="https://vrsm.eu" target="_blank" rel="noopener noreferrer">VRSM Labs</a></span><a class="app-version" href="/changelog/" aria-label="Version %VITE_APP_VERSION%, view changelog">v%VITE_APP_VERSION%</a><div class="spacer"></div><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/shortcuts/">Shortcuts</a></footer><input id="files" type="file" accept="image/*" multiple hidden><script type="module" src="/src/main.ts"></script></body></html>
+<html lang="en"
+  ><head
+    ><link rel="icon" type="image/svg+xml" href="/favicon.svg" /><meta
+      charset="UTF-8"
+    /><meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    /><meta
+      name="description"
+      content="Combine screenshots and visual references into one composition for AI workflows."
+    /><title>Clip · VRSM Labs</title
+    ><link rel="stylesheet" href="/src/styles.css" /><style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #141414;
+        color: #ededed;
+      }
+      body {
+        position: fixed;
+        inset: 0;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+      }
+      header,
+      footer {
+        flex-shrink: 0;
+      }
+      footer {
+        box-sizing: border-box;
+        height: 38px;
+        min-height: 38px;
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      #startup {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #141414;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    </style></head
+  >
+  <body
+    ><div id="startup" role="status" aria-label="Opening Clip"
+      ><div class="startup-mark">clip<span>.</span></div
+      ><div class="startup-track"><i></i></div
+      ><span class="startup-caption">Opening workspace</span></div
+    ><header
+      ><div class="wordmark"
+        ><strong>clip.</strong><a href="https://vrsm.eu">by VRSM Labs</a></div
+      ><div class="group"
+        ><button id="new" title="New workspace (Ctrl+N)"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" /></svg
+          ><span>New</span></button
+        ><button
+          id="history-toggle"
+          aria-label="Recent workspaces"
+          title="Recent workspaces"
+          aria-expanded="false"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8M12 7v5l3 2"
+            /></svg></button></div
+      ><div class="group"
+        ><button id="add" title="Add images" aria-label="Add images"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M12 8v8M8 12h8" /></svg
+          ><span>Add images</span></button
+        ><button
+          disabled
+          id="arrange"
+          title="Auto arrange"
+          aria-label="Auto arrange"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" /></svg
+          ><span>Auto arrange</span></button
+        ></div
+      ><div class="group history"
+        ><button disabled id="undo" title="Undo" aria-label="Undo"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 14-5-5 5-5M4 9h10a6 6 0 0 1 0 12" /></svg></button
+        ><button disabled id="redo" title="Redo" aria-label="Redo"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12"
+            /></svg></button></div
+      ><div class="spacer"></div
+      ><div class="export-options"
+        ><button
+          id="export-settings"
+          aria-expanded="false"
+          aria-controls="export-panel"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16M4 17h16" />
+            <circle cx="9" cy="7" r="2" fill="#222" />
+            <circle cx="15" cy="17" r="2" fill="#222" /></svg
+          ><span>Export options</span
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m8 10 4 4 4-4" /></svg></button
+        ><div id="export-panel" hidden
+          ><strong>Export options</strong
+          ><label
+            ><input id="labels" type="checkbox" checked /> Include image
+            labels</label
+          ><label
+            ><input id="identify" type="checkbox" checked /> Include composite
+            ID</label
+          ><small>Applies to copied and downloaded images only.</small></div
+        ></div
+      ><div class="group"
+        ><button disabled id="download" title="PNG" aria-label="PNG"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+          ><span>PNG</span></button
+        ><button disabled id="copy" title="Copy image" aria-label="Copy image"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="8" y="8" width="12" height="13" rx="2" />
+            <path
+              d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"
+            /></svg
+          ><span>Copy image</span></button
+        ></div
+      ></header
+    >
+    <main
+      ><aside id="workspace-history" hidden
+        ><div class="history-heading"
+          ><strong>Recent workspaces</strong
+          ><button id="history-close" aria-label="Close history">×</button></div
+        ><div id="history-list"></div></aside
+      ><section id="stage"
+        ><canvas id="canvas"></canvas
+        ><div id="empty"
+          ><div class="empty-icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8" cy="8" r="1.5" />
+              <path d="m3 17 6-6 4 4 3-3 5 5" /></svg></div
+          ><h1>Paste your first image.</h1
+          ><p>Build a composition from screenshots or images.</p
+          ><div class="hint"
+            ><kbd>Ctrl</kbd><span>+</span><kbd>V</kbd
+            ><span>or drop images here</span></div
+          ></div
+        ><nav id="tools" aria-label="Canvas tools"
+          ><button
+            id="tool-select"
+            class="active"
+            aria-pressed="true"
+            title="Select (V)"
+            aria-label="Select (V)"
+            data-tool="select"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m5 3 14 10-7 1-3 7z" /></svg></button
+          ><button
+            id="tool-arrow"
+            title="Arrow (A)"
+            aria-label="Arrow (A)"
+            data-tool="arrow"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M8 5h11v11" /></svg></button
+          ><button
+            id="tool-text"
+            title="Text (T)"
+            aria-label="Text (T)"
+            data-tool="text"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 5h16M12 5v15M8 20h8" /></svg></button
+          ><button
+            id="tool-rect"
+            title="Rectangle (R)"
+            aria-label="Rectangle (R)"
+            data-tool="rect"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="4" y="5" width="16" height="14" rx="1" /></svg></button
+          ><button
+            data-tool="ellipse"
+            title="Ellipse (O)"
+            aria-label="Ellipse (O)"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+            >
+              <circle cx="12" cy="12" r="8" /></svg></button
+          ><button
+            data-tool="pen"
+            title="Freehand (P)"
+            aria-label="Freehand (P)"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m4 20 4-1L20 7l-4-4L4 15zM13 6l4 4" /></svg></button
+          ><button
+            data-tool="pixelate"
+            title="Pixelate (B)"
+            aria-label="Pixelate (B)"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M4 4h5v5H4zm6 0h4v5h-4zm5 0h5v5h-5zM4 10h5v4H4zm6 0h4v4h-4zm5 0h5v4h-5zM4 15h5v5H4zm6 0h4v5h-4zm5 0h5v5h-5z"
+              /></svg></button
+          ><div class="separator"></div
+          ><label class="swatch" title="Annotation color"
+            ><input
+              id="color"
+              type="color"
+              value="#ff6347"
+              aria-label="Annotation color" /></label
+          ><input
+            id="hex"
+            value="#ff6347"
+            aria-label="HEX color"
+            spellcheck="false"
+            hidden /><div class="separator"></div
+          ><button
+            disabled
+            id="remove"
+            title="Delete selection"
+            aria-label="Delete selection"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"
+              /></svg></button></nav
+        ><div class="viewport-controls"
+          ><button id="fit" title="Fit canvas (F)" aria-label="Fit canvas (F)"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6" /></svg></button
+          ><span id="status">0 images · 100%</span></div
+        ></section
+      ></main
+    >
+    <style>
+      footer.clip-footer {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 18px;
+        background: #1d1d1d;
+        border: 0;
+        border-top: 1px solid #333;
+        color: #a0a0a0;
+        font:
+          11px/1.4 system-ui,
+          sans-serif;
+        height: 38px;
+        min-height: 38px;
+        flex: 0 0 38px;
+        white-space: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex-wrap: nowrap;
+        margin: 0;
+      }
+      footer.clip-footer a {
+        color: #a0a0a0;
+        text-decoration: none;
+      }
+      footer.clip-footer a:hover {
+        color: #fff;
+      }
+      footer.clip-footer .app-version {
+        color: #888;
+        font-variant-numeric: tabular-nums;
+      }
+      footer.clip-footer .spacer {
+        flex: 1;
+        min-width: 8px;
+      }
+      @media (max-width: 700px) {
+        footer.clip-footer {
+          gap: 7px;
+          padding: 0 8px;
+        }
+      }</style
+    ><footer class="clip-footer"
+      ><span
+        >Clip by
+        <a href="https://pax.red" target="_blank" rel="noopener noreferrer"
+          >Pax Red</a
+        >
+        /
+        <a href="https://vrsm.eu" target="_blank" rel="noopener noreferrer"
+          >VRSM Labs</a
+        ></span
+      ><a
+        class="app-version"
+        href="/changelog/"
+        aria-label="Version %VITE_APP_VERSION%, view changelog"
+        >v%VITE_APP_VERSION%</a
+      ><div class="spacer"></div><a href="/about/">About</a
+      ><a href="/changelog/">Changelog</a
+      ><a href="/shortcuts/">Shortcuts</a></footer
+    ><input id="files" type="file" accept="image/*" multiple hidden /><script
+      type="module"
+      src="/src/main.ts"
+    ></script></body
+></html>
