@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.40 · Shortcuts and documentation
+
+- Add a dedicated shortcuts page with visual keyboard keycaps and documented mouse interactions.
+- Introduce responsive shortcut layouts and extend footer navigation.
+- Refine informational page spacing and changelog copy.
+- Link developer and studio attribution to their respective websites.
+- Display the current application version in the editor footer.
+- Expand the README roadmap with planned npm CLI integration, bidirectional visual workflows and token optimization.
+
 ## 1.0.35 · Startup and release preparation
 
 - Synchronize editor markup with export settings initialization.

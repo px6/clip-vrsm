@@ -74,7 +74,11 @@ The application uses TypeScript, Vite, the Canvas API and IndexedDB. Clipboard i
 
 ## Roadmap
 
-A standalone npm package is planned for integrating image composition into developer tools, automation and agent workflows.
+If laziness doesn't prevail, a standalone npm CLI will follow, enabling AI agents to compose, annotate and export browser screenshots, local images and visual references programmatically.
+
+Instead of spending hundreds of tokens generating disposable image composition scripts, agents could execute a single predefined command.
+
+The goal is bidirectional visual communication between humans and AI agents, with fewer attachments, lower token consumption and faster feedback loops.
 
 ## License
 
