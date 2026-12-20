@@ -123,13 +123,19 @@ npm run preview
 
 The application uses TypeScript, Vite, the Canvas API and IndexedDB. Clipboard image export requires browser support and a secure context, such as HTTPS or localhost. Recent workspaces remain in the browser's local storage unless cleared.
 
-## Roadmap
+## CLIP CLI
 
-If laziness doesn't prevail, a standalone npm CLI will follow, enabling AI agents to compose, annotate and export browser screenshots, local images and visual references programmatically.
+CLIP CLI is now available on npm, enabling AI agents to compose, annotate, transform and export screenshots, local images and visual references programmatically.
 
-Instead of spending hundreds of tokens generating disposable image composition scripts, agents could execute a single predefined command.
+Instead of generating disposable image composition scripts, agents can use a dedicated CLI or JavaScript API.
 
-The goal is bidirectional visual communication between humans and AI agents, with fewer attachments, lower token consumption and faster feedback loops.
+```sh
+npm install -D vrsm-clip
+```
+
+The goal remains bidirectional visual communication between humans and AI agents, with fewer attachments, potentially lower token consumption and faster feedback loops.
+
+[npm](https://www.npmjs.com/package/vrsm-clip) · [GitHub](https://github.com/px6/clip-cli) · [Documentation](https://clip.vrsm.cc/developers/)
 
 ## License
 
